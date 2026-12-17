@@ -1,4 +1,6 @@
 import java.sql.*;
+import java.nio.file.*;
+import java.net.URLClassLoader;
 import java.math.BigDecimal;
 import java.security.*;
 import javax.crypto.SecretKeyFactory;
@@ -10,9 +12,43 @@ class Store {
     int user;
     final Random random = new Random();
 
+    private static final String URL="jdbc:mysql://127.0.0.1:3306/?connectTimeout=3000&socketTimeout=5000";
+    private static Driver driver;
+
+    // For a plain IDE launch without a configured library, only trust the bundled file.
+    private static Path bundled(String name,String hash) throws Exception {
+        for(String dir:List.of(".","Invest","..")){
+            Path file=Path.of(dir,name);
+            if(!Files.isRegularFile(file)) continue;
+            var digest=MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file));
+            if(HexFormat.of().formatHex(digest).equals(hash))return file;
+        }
+        throw new java.io.IOException("Не найден оригинальный "+name+". Распакуйте весь архив и запустите Invest/start.bat.");
+    }
+
+    private static synchronized Driver mysql() throws Exception {
+        if(driver!=null)return driver;
+        try {driver=DriverManager.getDriver(URL);}
+        catch(SQLException missing){
+            var file=bundled("mysql.jar","6c8e6692b521376d89bc5618c16cdeaf8c61854329f4fa25677ed08776c5bb76");
+            var loader=new URLClassLoader(new java.net.URL[]{file.toUri().toURL()},Store.class.getClassLoader());
+            driver=(Driver)loader.loadClass("com.mysql.cj.jdbc.Driver").getConstructor().newInstance();
+        }
+        return driver;
+    }
+
+    private static java.io.InputStream schema() throws Exception {
+        var embedded=Store.class.getResourceAsStream("/schema.sql");
+        if(embedded!=null)return embedded;
+        return Files.newInputStream(bundled("schema.sql","9a8f9bbd8dc03f7772febaccac720b452a97fa09cd97836cb1b1418ba9f4f0fa"));
+    }
+
     Store(String login, String pass) throws Exception {
-        db = DriverManager.getConnection("jdbc:mysql://127.0.0.1:3306/?connectTimeout=3000&socketTimeout=5000", login, pass);
-        try (var input=Store.class.getResourceAsStream("/schema.sql");
+        var props=new Properties();
+        props.setProperty("user",login);
+        props.setProperty("password",pass);
+        db=mysql().connect(URL,props);
+        try (var input=schema();
              var stmt=db.createStatement()) {
             if(input==null) throw new SQLException("В сборке отсутствует schema.sql");
             String script=new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);

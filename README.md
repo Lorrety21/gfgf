@@ -22,3 +22,7 @@ EUR, купите 2 единицы. В финансах появится EUR. П
 Сборка из исходников (JDK 17+). Запустите build.bat либо выполните
 javac -encoding UTF-8 --release 17 -d classes src/Main.java src/Store.java src/LocalLogin.java
 jar cfm Invest.jar manifest.txt -C classes . schema.sql
+
+IntelliJ IDEA: откройте папку Invest через File → Open, выберите JDK 17+
+и запустите src/Main.java. Рабочая папка — Invest. Оставьте mysql.jar
+и schema.sql в этой папке. Для запуска без IDE используйте start.bat.
