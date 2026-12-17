@@ -10,8 +10,17 @@ class Store {
     int user;
     final Random random = new Random();
 
-    Store(String login, String pass) throws SQLException {
-        db = DriverManager.getConnection("jdbc:mysql://127.0.0.1:3306/invest_lab?connectTimeout=3000&socketTimeout=5000", login, pass);
+    Store(String login, String pass) throws Exception {
+        db = DriverManager.getConnection("jdbc:mysql://127.0.0.1:3306/?connectTimeout=3000&socketTimeout=5000", login, pass);
+        try (var input=Store.class.getResourceAsStream("/schema.sql");
+             var stmt=db.createStatement()) {
+            if(input==null) throw new SQLException("В сборке отсутствует schema.sql");
+            String script=new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+            for(String sql:script.split(";")) if(!sql.isBlank()) stmt.execute(sql.trim());
+        } catch(Exception e){
+            db.close();
+            throw e;
+        }
     }
     PreparedStatement prepare(String sql,Object... args) throws SQLException {
         var p=db.prepareStatement(sql);

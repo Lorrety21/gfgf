@@ -183,17 +183,15 @@ public class Main extends JPanel {
     }
     public static void main(String[] args){
         SwingUtilities.invokeLater(()->{
-            var user=new JTextField("root");
-            var password=new JPasswordField();
-            if(JOptionPane.showConfirmDialog(null,new Object[]{"Пользователь MySQL",user,"Пароль MySQL",password},
-                "localhost  •  invest_lab",JOptionPane.OK_CANCEL_OPTION)!=0)return;
             try{
+                Store store=LocalLogin.connect();
+                if(store==null)return;
                 var f=new JFrame("Капитал  •  Имитация инвестиций");
                 f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                f.setContentPane(new Main(new Store(user.getText(),new String(password.getPassword()))));
+                f.setContentPane(new Main(store));
                 f.setMinimumSize(new Dimension(760,640)); f.setSize(920,690);
                 f.setLocationRelativeTo(null); f.setVisible(true);
-            }catch(Exception e){JOptionPane.showMessageDialog(null,"Проверьте MySQL и импорт schema.sql\n"+e.getMessage());}
+            }catch(Exception e){JOptionPane.showMessageDialog(null,"Проверьте службу MySQL на порту 3306 и права на создание invest_lab\n"+e.getMessage());}
         });
     }
 }

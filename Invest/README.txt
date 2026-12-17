@@ -1,17 +1,16 @@
 КАПИТАЛ • локальный симулятор инвестиций
 
-1. Установите Java 17 или новее и MySQL Server 8 с MySQL Workbench.
-   Проверьте java -version и запуск службы MySQL на 127.0.0.1:3306.
-2. Распакуйте весь архив. В Workbench подключитесь к своему серверу,
-   File → Open SQL Script → schema.sql. Выполните весь файл (Ctrl+Shift+Enter).
-   Скрипт создаёт invest_lab и демоданные. Используйте свободное имя базы.
-   Повторное выполнение не сбрасывает изменённые данные.
-3. Запустите start.bat в Windows или java -jar Invest.jar из папки Invest.
-   Оставьте mysql.jar (MySQL Connector/J 9.3.0) рядом с Invest.jar.
-4. В первом окне введите имя и пароль локального пользователя MySQL.
-   Подойдёт отдельный пользователь с SELECT, UPDATE, INSERT на invest_lab.*.
-5. В окне «Вход» укажите demo@example.com и пароль Demo1234.
-   После смены почты или пароля используйте новые данные.
+1. Нужны Java 17+ и запущенный MySQL Server 8 на 127.0.0.1:3306.
+2. Распакуйте весь архив, откройте Invest и запустите start.bat
+   (или java -jar Invest.jar). Драйвер mysql.jar уже в комплекте.
+3. Введите пароль MySQL для root. В Windows его можно сохранить
+   с защитой DPAPI. Чтобы забыть пароль, удалите файл
+   %LOCALAPPDATA%\InvestLab\root.dpapi. На общем компьютере снимите
+   галочку. Переменная INVEST_DB_PASSWORD имеет приоритет, если задана.
+4. Программа сама создаст invest_lab, пять таблиц и демоданные.
+   Workbench и ручной импорт не требуются. Используйте базу только
+   для этого проекта. При повторном запуске остатки сохраняются.
+5. Вход в приложение — demo@example.com и пароль Demo1234.
 
 Проверка. В финансах изначально 100 000 RUB и 10 USD. На графике выберите
 EUR, купите 2 единицы. В финансах появится EUR. Продайте обе единицы,
@@ -21,7 +20,5 @@ EUR, купите 2 единицы. В финансах появится EUR. П
 без ограничения срока. Используйте вымышленные персональные данные.
 
 Сборка из исходников (JDK 17+). Запустите build.bat либо выполните
-javac -encoding UTF-8 --release 17 -d classes src/Main.java src/Store.java
-jar cfm Invest.jar manifest.txt -C classes .
-В IntelliJ IDEA отметьте src как Sources Root и добавьте mysql.jar
-в Project Structure → Libraries. Запускаемый класс Main.
+javac -encoding UTF-8 --release 17 -d classes src/Main.java src/Store.java src/LocalLogin.java
+jar cfm Invest.jar manifest.txt -C classes . schema.sql
